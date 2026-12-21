@@ -7,8 +7,8 @@ Palworld server deploy: `deploy.yml` (first play "Open Firewall Ports") and `rol
 
 ## Traps
 - Group `gamers` appears only at `deploy.yml:4` and the inventory has no such group (confirmed), so the first play matches no hosts. Play 2 targets `k3s_managers`.
-- Pod selector label `kubernetes.io/role: gamer` (`roles/deploy/templates/deployment.yml.j2:70`) differs from the `espresso.software/gamer` label in `group_vars` (file name only; values not opened), so it likely does not match. Live node labels: unverified.
-- Workflow uses `with_vault: 'false'` and `inventory/hosts.ini`, which does not exist (confirmed). It also omits `hosts:`, and the shared `run-playbook` action defaults `hosts` to `all` (`-l all`), so fixing the inventory path alone does not restrict the run to `k3s_managers`/`game-k3s`; add `hosts:` to the workflow step first.
+- `deployment.yml.j2:69-70` sets a **nodeSelector** `kubernetes.io/role: gamer`; the Deployment only schedules if a node in the target cluster carries that label. `group_vars` uses `espresso.software/gamer` (file name only; values not opened); the two keys can coexist, so the file name proves nothing. Live node labels: unverified. Check with `kubectl get nodes -l kubernetes.io/role=gamer` on the target cluster.
+- Workflow uses `with_vault: 'false'` and `inventory_path: inventory/hosts.ini`, which does not exist (confirmed). The shared `run-playbook` action runs `ansible-playbook -i inventory/hosts.yml -i <inventory_path>`, so `hosts.yml` is always loaded and a missing `hosts.ini` likely only warns; the deploy can still run. The workflow also omits `hosts:`, so the action passes `-l all`, which adds no limit beyond each play's host pattern (`k3s_managers` in play 2, so it can match managers outside `game-k3s`). Add `hosts:` to the workflow step.
 
 ## Validate
-`ansible` not installed locally; no syntax-check possible. Inventory and vars are submodules.
+`ansible` not installed locally, so this was not run. With Ansible and the needed collections: `ansible-playbook -i inventory/hosts.yml deploy.yml --syntax-check` (does not connect or deploy). Inventory and vars are submodules.
