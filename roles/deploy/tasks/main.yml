@@ -24,7 +24,7 @@
 - name: Create ConfigMap
   run_once: true
   kubernetes.core.k8s:
-    apply: yes
+    apply: true
     definition:
       apiVersion: v1
       kind: ConfigMap
@@ -54,7 +54,7 @@
 - name: Deploy Palworld server
   run_once: true
   kubernetes.core.k8s:
-    apply: yes
+    apply: true
     definition: "{{ lookup('template', 'deployment.yml.j2') }}"
     state: present
     namespace: palworld
