@@ -1,0 +1,11 @@
+# ansible-lint exceptions (homelab-cluster-setup#81 lint baseline). Each entry is
+# a pre-existing finding whose fix could change runtime behaviour, so it is
+# ignored narrowly (file + rule) instead of edited:
+#   role-name                 renaming a role changes every playbook reference.
+#   var-naming[*]             renaming vars/registers changes inventory/extra-vars contracts.
+#   command-instead-of-shell  switching modules changes how the command is executed.
+#   partial-become[task]      desktops.yml has the owner's uncommitted edits; left as is.
+#   jinja[invalid]            lint-time templating false positive on lookup()/from_yaml.
+#   yaml[line-length]         long URLs, PromQL and k8s strings; wrapping changes values.
+# Remove an entry once the underlying code is fixed.
+roles/deploy/tasks/main.yml var-naming[no-role-prefix]

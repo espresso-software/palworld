@@ -11,7 +11,7 @@ on:
         description: 'Tags to run'
         required: false
         default: 'server'
-  
+
   # Triggers the workflow on push or pull request events but only for the main branch
   # push:
   #   branches:
@@ -23,7 +23,7 @@ jobs:
   # This workflow contains a single job called "build"
   deploy:
     # The type of runner that the job will run on
-    runs-on: 
+    runs-on:
       - self-hosted
       - ansible
 
@@ -39,8 +39,7 @@ jobs:
       - uses: espresso-software/actions/ansible/run-playbook@main
         with:
           playbook_path: deploy.yml
-          inventory_path: inventory/hosts.ini
+          inventory_path: inventory/hosts.yml
+          hosts: game-k3s-managers
           with_vault: 'false'
           tags: "${{ github.event.inputs.tags }}"
-        
-        
